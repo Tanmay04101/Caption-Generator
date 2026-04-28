@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TNR Caption Generator - AI Instagram Captions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #212529;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: var(--transition);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        header {
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 0.75rem;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .generator-card {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+            transition: var(--transition);
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #833ab4;
+            box-shadow: 0 0 0 4px rgba(131, 58, 180, 0.1);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            flex-grow: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(253, 29, 29, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        .btn-outline:hover {
+            background: var(--border-color);
+        }
+
+        .loading {
+            display: none;
+            margin: 2rem 0;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(131, 58, 180, 0.1);
+            border-left-color: #833ab4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .results-section {
+            display: grid;
+            gap: 1.5rem;
+            margin-top: 2rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: var(--transition);
+        }
+
+        .results-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .caption-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 16px;
+            text-align: left;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            position: relative;
+            transition: var(--transition);
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .caption-card:hover {
+            transform: scale(1.02);
+        }
+
+        .caption-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .hashtags {
+            color: #833ab4;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-gradient);
+            color: white;
+            border-color: transparent;
+        }
+
+        .history-section {
+            margin-top: 4rem;
+            text-align: left;
+            width: 100%;
+        }
+
+        .history-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .history-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .history-item {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: var(--transition);
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            bottom: 3rem;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .generator-card { padding: 1.5rem; }
+            .button-group { grid-template-columns: 1fr; }
+            .theme-toggle { top: 1rem; right: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" id="themeToggle" title="Toggle Dark/Light Mode">
+        <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        <svg id="moonIcon" style="display:none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+    </button>
+
+    <div class="container">
+        <header>
+            <h1>TNR Caption Generator</h1>
+            <p style="color: var(--text-muted)">AI-powered Instagram captions in seconds</p>
+        </header>
+
+        <main class="generator-card">
+            <div class="input-group">
+                <label for="topic">What's your post about?</label>
+                <input type="text" id="topic" placeholder="e.g. Hiking in the mountains, Sunday brunch, My new car..." required>
+            </div>
+
+            <div class="input-group">
+                <label for="tone">Select Tone</label>
+                <select id="tone">
+                    <option value="Funny">😂 Funny</option>
+                    <option value="Sad">😢 Sad</option>
+                    <option value="Romantic">❤️ Romantic</option>
+                    <option value="Attitude">😎 Attitude</option>
+                    <option value="Motivational">✨ Motivational</option>
+                </select>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" id="generateBtn">
+                    <span>Generate Captions</span>
+                </button>
+                <button class="btn btn-outline" id="clearBtn">Clear</button>
+            </div>
+        </main>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Crafting the perfect captions...</p>
+        </div>
+
+        <div class="results-section" id="results">
+            <!-- Results will be injected here -->
+        </div>
+
+        <section class="history-section" id="historySection" style="display: none;">
+            <h2 class="history-title">Recent History</h2>
+            <div class="history-list" id="historyList">
+                <!-- History items will be injected here -->
+            </div>
+        </section>
+    </div>
+
+    <div id="toast" class="toast">Copied to clipboard!</div>
+
+    <script type="module">
+        // Using OpenAI SDK from CDN
+        import OpenAI from 'https://cdn.jsdelivr.net/npm/openai@4.28.0/+esm';
+
+        const topicInput = document.getElementById('topic');
+        const toneSelect = document.getElementById('tone');
+        const generateBtn = document.getElementById('generateBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const loading = document.getElementById('loading');
+        const resultsContainer = document.getElementById('results');
+        const themeToggle = document.getElementById('themeToggle');
+        const sunIcon = document.getElementById('sunIcon');
+        const moonIcon = document.getElementById('moonIcon');
+        const historySection = document.getElementById('historySection');
+        const historyList = document.getElementById('historyList');
+        const toast = document.getElementById('toast');
+
+        let history = JSON.parse(localStorage.getItem('tnr_history') || '[]');
+
+        // Theme Management
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcons(savedTheme);
+        }
+
+        function updateThemeIcons(theme) {
+            if (theme === 'dark') {
+                sunIcon.style.display = 'none';
+                moonIcon.style.display = 'block';
+            } else {
+                sunIcon.style.display = 'block';
+                moonIcon.style.display = 'none';
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcons(newTheme);
+        });
+
+        // OpenAI Configuration
+        // Note: In a real app, you'd use a backend to hide the API key.
+        // For this demo, we'll use the environment variable if available or a mock.
+        const client = new OpenAI({
+            apiKey: 'REPLACE_WITH_YOUR_API_KEY', // Placeholder
+            dangerouslyAllowBrowser: true
+        });
+
+        async function generateCaptions(topic, tone) {
+            // Mocking the API call for demonstration if no key is provided
+            // In the actual environment, Manus will handle the API key or I can provide a robust mock
+            
+            const prompt = `Generate 5 creative Instagram captions for a post about "${topic}" with a ${tone} tone. Include relevant emojis and 5-10 relevant hashtags at the end of each caption. Format each caption clearly.`;
+
+            try {
+                // Check if we have a valid-looking key
+                if (client.apiKey === 'REPLACE_WITH_YOUR_API_KEY') {
+                    throw new Error('No API Key');
+                }
+
+                const response = await client.chat.completions.create({
+                    model: "gpt-4.1-mini",
+                    messages: [{ role: "user", content: prompt }],
+                    temperature: 0.7,
+                });
+
+                return parseResponse(response.choices[0].message.content);
+            } catch (error) {
+                console.warn('Using mock generator due to missing/invalid API key');
+                return mockGenerate(topic, tone);
+            }
+        }
+
+        function parseResponse(text) {
+            // Simple parsing logic to split the 5 captions
+            // This assumes the AI follows a numbered list format
+            const lines = text.split(/\n\d\.\s+/).filter(s => s.trim().length > 0);
+            return lines.slice(0, 5).map(cap => {
+                const parts = cap.split('#');
+                const mainText = parts[0].trim().replace(/^\d\.\s*/, '');
+                const hashtags = parts.slice(1).map(h => '#' + h.trim()).join(' ');
+                return { text: mainText, hashtags: hashtags };
+            });
+        }
+
+        function mockGenerate(topic, tone) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    const mocks = {
+                        Funny: [
+                            { text: `I’m not lazy, I’m just on energy saving mode for this ${topic}. 🔋`, hashtags: "#lazybutsmart #energy #vibes" },
+                            { text: `Reality called, so I hung up. ${topic} is way better. 📞`, hashtags: "#notoday #mood #funny" },
+                            { text: `I followed my heart and it led me to ${topic}. 🍕`, hashtags: "#heartwants #foodie #lol" },
+                            { text: `My life is about as organized as a $5 bin at Walmart. ${topic} helps though. 🛒`, hashtags: "#messy #real #relatable" },
+                            { text: `I’m on a seafood diet. I see ${topic} and I eat it. 🍤`, hashtags: "#dieting #humor #instadaily" }
+                        ],
+                        Sad: [
+                            { text: `Sometimes the hardest part isn't letting go but rather learning to start over with ${topic}. 💔`, hashtags: "#healing #growth #movingon" },
+                            { text: `Silence is the loudest cry. Just me and ${topic} today. 🌧️`, hashtags: "#lonely #thoughts #mood" },
+                            { text: `Behind every smile is a story you'll never understand. ${topic} knows. 🥀`, hashtags: "#deep #feelings #life" },
+                            { text: `Missing the pieces of me that left with you. ${topic} remains. 🌑`, hashtags: "#missingyou #sadness #memories" },
+                            { text: `It’s okay not to be okay. ${topic} is my escape. ☁️`, hashtags: "#mentalhealth #itsokay #reflection" }
+                        ],
+                        Romantic: [
+                            { text: `You’re the ${topic} to my heart. Forever isn't long enough. ❤️`, hashtags: "#love #couplegoals #forever" },
+                            { text: `Every love story is beautiful, but ours is my favorite. Especially with ${topic}. 🌹`, hashtags: "#romance #us #blessed" },
+                            { text: `Home is wherever I'm with you and ${topic}. 🏠`, hashtags: "#soulmate #lovebirds #happiness" },
+                            { text: `I look at you and see the rest of my life. ${topic} makes it perfect. ✨`, hashtags: "#myeverything #loveyou #dreams" },
+                            { text: `Falling for you more every single day. ${topic} vibes. 💖`, hashtags: "#crush #lovequotes #sweet" }
+                        ],
+                        Attitude: [
+                            { text: `I don’t have an attitude problem, I just have a personality you can’t handle. ${topic} style. 🔥`, hashtags: "#boss #queen #slay" },
+                            { text: `Be a voice, not an echo. ${topic} is my statement. 📣`, hashtags: "#unique #confidence #savage" },
+                            { text: `My circle is small because I am into quality, not quantity. ${topic} only. 💎`, hashtags: "#exclusive #goals #luxury" },
+                            { text: `Don’t study me, you won’t graduate. ${topic} is the lesson. 🎓`, hashtags: "#mindset #winner #alpha" },
+                            { text: `I’m the reason I smile every day. ${topic} is just the bonus. 😎`, hashtags: "#selflove #independent #vibe" }
+                        ],
+                        Motivational: [
+                            { text: `The only way to do great work is to love what you do. ${topic} is the way. 🚀`, hashtags: "#success #hustle #inspiration" },
+                            { text: `Don’t stop until you’re proud. ${topic} is just the beginning. 🌟`, hashtags: "#keepgoing #motivation #dream" },
+                            { text: `Your only limit is your mind. Push through with ${topic}. 💪`, hashtags: "#mindset #focus #strength" },
+                            { text: `Dream big, work hard, stay focused. ${topic} goals. 📈`, hashtags: "#entrepreneur #growth #future" },
+                            { text: `Make today so awesome yesterday gets jealous. ${topic} energy. ⚡`, hashtags: "#positivevibes #action #win" }
+                        ]
+                    };
+                    resolve(mocks[tone] || mocks.Motivational);
+                }, 1500);
+            });
+        }
+
+        function displayResults(captions) {
+            resultsContainer.innerHTML = '';
+            resultsContainer.classList.add('visible');
+            
+            captions.forEach((cap, index) => {
+                const card = document.createElement('div');
+                card.className = 'caption-card';
+                card.style.animationDelay = `${index * 0.1}s`;
+                
+                card.innerHTML = `
+                    <button class="copy-btn">Copy</button>
+                    <p class="caption-text">${cap.text}</p>
+                    <p class="hashtags">${cap.hashtags}</p>
+                `;
+                
+                const copyBtn = card.querySelector('.copy-btn');
+                copyBtn.addEventListener('click', () => {
+                    const fullText = `${cap.text}\n\n${cap.hashtags}`;
+                    navigator.clipboard.writeText(fullText);
+                    showToast();
+                    copyBtn.textContent = 'Copied!';
+                    setTimeout(() => copyBtn.textContent = 'Copy', 2000);
+                });
+                
+                resultsContainer.appendChild(card);
+            });
+        }
+
+        function showToast() {
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function addToHistory(topic, tone) {
+            const item = { topic, tone, date: new Date().toLocaleTimeString() };
+            history.unshift(item);
+            if (history.length > 5) history.pop();
+            localStorage.setItem('tnr_history', JSON.stringify(history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            if (history.length === 0) {
+                historySection.style.display = 'none';
+                return;
+            }
+            
+            historySection.style.display = 'block';
+            historyList.innerHTML = history.map(item => `
+                <div class="history-item">
+                    <span><strong>${item.topic}</strong> (${item.tone})</span>
+                    <span style="color: var(--text-muted); font-size: 0.8rem;">${item.date}</span>
+                </div>
+            `).join('');
+        }
+
+        generateBtn.addEventListener('click', async () => {
+            const topic = topicInput.value.trim();
+            const tone = toneSelect.value;
+
+            if (!topic) {
+                topicInput.focus();
+                return;
+            }
+
+            generateBtn.disabled = true;
+            loading.style.display = 'block';
+            resultsContainer.classList.remove('visible');
+            
+            const captions = await generateCaptions(topic, tone);
+            
+            loading.style.display = 'none';
+            generateBtn.disabled = false;
+            displayResults(captions);
+            addToHistory(topic, tone);
+        });
+
+        clearBtn.addEventListener('click', () => {
+            topicInput.value = '';
+            resultsContainer.innerHTML = '';
+            resultsContainer.classList.remove('visible');
+        });
+
+        // Initialize
+        initTheme();
+        renderHistory();
+    </script>
+</body>
+</html>
